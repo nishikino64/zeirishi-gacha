@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>税理士試験ガチャ</title>
+<style>
+:root{--bg:#fff7e8;--fg:#2b2118;--card:#fff;--line:#e6d8bf;--acc:#e8503a;--ok:#1f9d55;--ng:#d63031;--mut:#8a7a66;--glass:#e8f4ff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1511;--fg:#f3e9da;--card:#262019;--line:#3d3328;--mut:#a89a86;--glass:#2b3846}}
+:root[data-theme="dark"]{--bg:#1a1511;--fg:#f3e9da;--card:#262019;--line:#3d3328;--mut:#a89a86;--glass:#2b3846}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;max-width:480px;margin:0 auto;padding:16px}
+h1{font-size:20px;text-align:center;margin:4px 0 2px}
+.sub{text-align:center;color:var(--mut);font-size:12px;margin-bottom:12px}
+.machine{position:relative;width:200px;height:250px;margin:0 auto}
+.globe{position:absolute;left:20px;top:0;width:160px;height:160px;border-radius:50%;background:var(--glass);border:4px solid var(--line);overflow:hidden}
+.globe i{position:absolute;width:30px;height:30px;border-radius:50%;border:2px solid rgba(0,0,0,.15)}
+.globe.shake{animation:sh .15s infinite}
+@keyframes sh{0%{transform:translateX(-3px)}50%{transform:translateX(3px)}100%{transform:translateX(-3px)}}
+.base{position:absolute;left:0;top:150px;width:200px;height:100px;background:var(--acc);border-radius:14px}
+.handle{position:absolute;left:78px;top:172px;width:44px;height:44px;border-radius:50%;background:#fff;border:4px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px;color:#444}
+.handle.spin{animation:sp 1.2s linear}
+@keyframes sp{to{transform:rotate(720deg)}}
+.slot{position:absolute;left:62px;top:222px;width:76px;height:22px;background:#0006;border-radius:8px}
+.cap{position:absolute;left:80px;top:150px;width:40px;height:40px;border-radius:50%;opacity:0;border:2px solid rgba(0,0,0,.2);z-index:2;background:linear-gradient(180deg,var(--c) 50%,#fff 50%)}
+.cap.drop{animation:dr 1s ease-in forwards}
+@keyframes dr{0%{opacity:1;top:120px}60%{opacity:1;top:208px}75%{top:200px}100%{opacity:1;top:208px}}
+.cap.open{animation:op .5s forwards}
+@keyframes op{to{opacity:0;transform:scale(1.8)}}
+button.go{display:block;width:100%;padding:16px;font-size:17px;font-weight:700;border:0;border-radius:14px;background:var(--acc);color:#fff;margin:8px 0}
+button.go:disabled{opacity:.5}
+button.rs{background:none;border:1px solid var(--line);color:var(--mut);padding:8px 14px;border-radius:10px;font-size:13px}
+.res{min-height:64px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.6;text-align:center}
+.res.ok{border-color:var(--ok)}.res.ng{border-color:var(--ng)}
+.res b{font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.chip{padding:5px 10px;border-radius:999px;font-size:12px;border:1px solid var(--line);color:var(--mut);background:var(--card)}
+.chip.got{background:var(--ok);color:#fff;border-color:var(--ok);font-weight:700}
+.chip.out{text-decoration:line-through;opacity:.4}
+.log{font-size:13px;color:var(--mut);margin:0;padding:0;list-style:none}
+.log li{padding:5px 0;border-bottom:1px dashed var(--line)}
+.log .n{color:var(--ng)}.log .y{color:var(--ok)}
+.foot{text-align:center;margin-top:14px}
+.small{font-size:11px;color:var(--mut);text-align:center;margin-top:6px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.flash{position:absolute;inset:0;animation:fl .7s forwards}
+@keyframes fl{0%{opacity:.95}100%{opacity:0}}
+.pc{position:absolute;width:9px;height:14px;top:-20px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+.stamp{position:absolute;left:50%;top:36%;font-size:54px;font-weight:900;white-space:nowrap;opacity:0;-webkit-text-stroke:2px #0008;animation:st 1.8s forwards}
+@keyframes st{0%{opacity:0;transform:translate(-50%,-50%) scale(3.5) rotate(-12deg)}12%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-12deg)}22%{transform:translate(-50%,-50%) scale(1.2) rotate(-12deg)}32%{transform:translate(-50%,-50%) scale(1) rotate(-12deg)}85%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-12deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(1) rotate(-12deg)}}
+body.quake{animation:qk .5s}
+@keyframes qk{0%,100%{transform:none}20%{transform:translate(-9px,4px)}40%{transform:translate(9px,-4px)}60%{transform:translate(-7px,-3px)}80%{transform:translate(7px,3px)}}
+@keyframes op{from{opacity:1}to{opacity:0;transform:scale(2.4)}}
+.res.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.cap{box-shadow:0 0 14px var(--g,transparent)}
+.gauge{height:14px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:14px}
+#gb{height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#e8503a);transition:width .9s cubic-bezier(.3,1.5,.5,1)}
+.chip.new{animation:cp .6s}
+@keyframes cp{0%{transform:scale(.3)}60%{transform:scale(1.4)}100%{transform:scale(1)}}
+button.go.reach{animation:rc .5s infinite alternate}
+@keyframes rc{to{box-shadow:0 0 24px 4px #ff3b3b;background:#c0261a}}
+.fl{position:absolute;left:50%;top:62%;font-size:30px;font-weight:900;color:#ffd93b;-webkit-text-stroke:1.5px #0008;white-space:nowrap;animation:fu 1.5s forwards}
+@keyframes fu{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-130px)}}
+</style>
+</head>
+<body>
+<h1>🎰 税理士試験ガチャ</h1>
+<div class="sub">5科目そろえて官報合格をめざせ</div>
+
+<div id="fx"></div>
+<div class="machine">
+  <div class="globe" id="globe"></div>
+  <div class="base"></div>
+  <div class="handle" id="handle">⟳</div>
+  <div class="slot"></div>
+  <div class="cap" id="cap"></div>
+</div>
+
+<button class="go" id="go">1年目 ガチャを回す</button>
+<div class="res" id="res">ボタンを押してガチャを回そう！</div>
+
+<div class="gauge"><div id="gb"></div></div>
+<div class="chips" id="chips"></div>
+<ul class="log" id="log"></ul>
+<div class="foot"><button class="rs" id="rs">最初からやり直す</button></div>
+<div class="small">会計2科目＋税法3科目（所得税法か法人税法は必須）／消費税法と酒税法、住民税と事業税はどちらか一方のみ</div>
+
+<script>
+const S=[
+{n:'簿記論',g:'acc'},{n:'財務諸表論',g:'acc'},
+{n:'所得税法',g:'tax',m:1},{n:'法人税法',g:'tax',m:1},
+{n:'消費税法',g:'tax',x:'a'},{n:'酒税法',g:'tax',x:'a'},
+{n:'国税徴収法',g:'tax'},{n:'相続税法',g:'tax'},
+{n:'住民税',g:'tax',x:'b'},{n:'事業税',g:'tax',x:'b'},{n:'固定資産税',g:'tax'}];
+const COL={acc:'#3b82f6',tax:'#f59e0b'};
+const TYPO=0.15;
+let got=[],year=0,busy=false;
+const $=id=>document.getElementById(id);
+
+function taxCount(){return got.filter(n=>S.find(s=>s.n===n).g==='tax').length}
+function hasMain(){return got.some(n=>S.find(s=>s.n===n).m)}
+function blocked(s){return got.includes(s.n)||(s.x&&got.some(n=>S.find(t=>t.n===n).x===s.x))}
+function pool(){
+  let p=S.filter(s=>!blocked(s));
+  const tc=taxCount();
+  if(tc>=3)p=p.filter(s=>s.g!=='tax');
+  else if(tc===2&&!hasMain())p=p.filter(s=>s.m);
+  return p;
+}
+function done(){return got.filter(n=>S.find(s=>s.n===n).g==='acc').length===2&&taxCount()>=3&&hasMain()}
+
+function globeInit(){
+  const g=$('globe');g.innerHTML='';
+  const cs=['#ef4444','#3b82f6','#f59e0b','#10b981','#a855f7','#ec4899'];
+  for(let i=0;i<14;i++){const e=document.createElement('i');
+    e.style.left=(8+Math.random()*112)+'px';e.style.top=(20+Math.random()*110)+'px';
+    e.style.background=cs[i%cs.length];g.appendChild(e)}
+}
+function render(){
+  $('chips').innerHTML=S.map(s=>{
+    const c=got.includes(s.n)?'got':(blocked(s)?'out':'');
+    return `<span class="chip ${c}${s.n===lastNew?' new':''}">${s.n}</span>`}).join('');
+  $('go').textContent=got.length===4?'🔥 リーチ！最後の1科目':`${year+1}年目 ガチャを回す`;$('go').classList.toggle('reach',got.length===4&&!busy);$('gb').style.width=(got.length/5*100)+'%';
+  $('go').disabled=busy||done();
+}
+function logAdd(html){const li=document.createElement('li');li.innerHTML=html;$('log').prepend(li)}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+async function playOld(){
+  if(busy||done())return;
+  busy=true;render();
+  year++;
+  const p=pool();
+  const pick=p[Math.floor(Math.random()*p.length)];
+  const res=$('res');res.className='res';res.innerHTML=`${year}年目 ガチャを回している…`;
+  $('handle').classList.add('spin');$('globe').classList.add('shake');
+  await wait(1200);
+  $('handle').classList.remove('spin');$('globe').classList.remove('shake');
+  const cap=$('cap');cap.style.setProperty('--c',COL[pick.g]);
+  cap.className='cap drop';
+  await wait(1100);
+  cap.className='cap open';
+  res.innerHTML=`カプセルが開いた！<br><b>${pick.n}</b> を受験する！`;
+  await wait(1400);
+  if(Math.random()<TYPO){
+    res.className='res ng';
+    res.innerHTML=`${pick.n}を受けた…<br><b>しかし問題の誤植により不合格だった😇</b>`;
+    logAdd(`<span class="n">${year}年目：${pick.n} ✕ 誤植で不合格</span>`);
+  }else{
+    got.push(pick.n);
+    res.className='res ok';
+    res.innerHTML=`<b>${pick.n}を取得した！🎊</b>`;
+    logAdd(`<span class="y">${year}年目：${pick.n} ○ 合格</span>`);
+  }
+  await wait(300);
+  busy=false;render();
+  if(done()){
+    res.className='res ok';
+    res.innerHTML=`<b>🎉 5科目そろった！官報合格！</b><br>${year}年かかりました（${got.join('・')}）`;
+  }
+}
+let AC;
+function tone(f,t,d,type='square',v=.08){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),T=AC.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,T);g.gain.exponentialRampToValueAtTime(.001,T+d);o.connect(g);g.connect(AC.destination);o.start(T);o.stop(T+d)}catch(e){}}
+function jingle(a){a.forEach((f,i)=>tone(f,i*.11,.22,'triangle',.1))}
+function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function flash(bg){const d=document.createElement('div');d.className='flash';d.style.background=bg;$('fx').appendChild(d);setTimeout(()=>d.remove(),800)}
+function confetti(n){const cs=['#ef4444','#3b82f6','#f59e0b','#10b981','#a855f7','#ec4899','#facc15'];for(let i=0;i<n;i++){const d=document.createElement('div');d.className='pc';d.style.left=Math.random()*100+'vw';d.style.background=cs[i%cs.length];d.style.setProperty('--dx',(Math.random()*160-80)+'px');d.style.setProperty('--r',(Math.random()*900)+'deg');d.style.animationDuration=(1.6+Math.random()*1.8)+'s';d.style.animationDelay=(Math.random()*.4)+'s';$('fx').appendChild(d);setTimeout(()=>d.remove(),4300)}}
+function stamp(t,c){const d=document.createElement('div');d.className='stamp';d.textContent=t;d.style.color=c;$('fx').appendChild(d);setTimeout(()=>d.remove(),1900)}
+function quake(){document.body.classList.remove('quake');void document.body.offsetWidth;document.body.classList.add('quake')}
+const RB='linear-gradient(135deg,#ff3b3b,#ffd93b,#3bff7a,#3bd9ff,#7a3bff,#ff3bd9)';
+const RC={R:'#3b82f6',SR:'#f5c518',SSR:'#ff3bd9'};
+function rar(s){return s.m?'SSR':(s.g==='acc'?'SR':'R')}
+function capBg(x){const c=$('cap');c.style.background=x==='SSR'?'linear-gradient(180deg,#ff3b3b,#ffd93b,#3bff7a,#3bd9ff,#a03bff 50%,#fff 50%)':`linear-gradient(180deg,${RC[x]} 50%,#fff 50%)`;c.style.setProperty('--g',x==='R'?'transparent':RC[x])}
+
+async function playOld2(){
+  if(busy||done())return;
+  busy=true;render();year++;
+  const p=pool(),pick=got.includes('簿記論')?p[Math.floor(Math.random()*p.length)]:S[0],r=rar(pick),final=got.length===4,typo=final||Math.random()<TYPO;
+  const res=$('res'),cap=$('cap');
+  res.className='res';res.innerHTML=`${year}年目 ガチャを回している…`;
+  cap.className='cap';cap.style.cssText='';
+  $('handle').classList.add('spin');$('globe').classList.add('shake');
+  const tk=setInterval(()=>tone(450+Math.random()*350,0,.05,'square',.04),110);
+  vib(60);
+  await wait(1200);
+  clearInterval(tk);
+  $('handle').classList.remove('spin');$('globe').classList.remove('shake');
+  let shown=r;
+  if(r==='R'&&Math.random()<.25)shown='SR';
+  else if(r==='SR'&&Math.random()<.2)shown='SSR';
+  else if(r==='SSR'&&Math.random()<.4)shown='SR';
+  capBg(shown);cap.className='cap drop';tone(220,0,.15,'sine',.12);
+  await wait(1100);
+  tone(120,0,.2,'sine',.15);
+  res.innerHTML='カプセルが……？ 🫣';
+  const jt=setInterval(()=>{cap.style.marginLeft=(Math.random()*8-4)+'px'},50);
+  for(let i=0;i<5;i++)tone(300+i*90,i*.18,.1,'square',.05);
+  vib([40,40,40,40,80]);
+  await wait(1000);
+  clearInterval(jt);cap.style.marginLeft='0';
+  if(shown!==r){
+    capBg(r);
+    flash(shown>r||(shown==='SR'&&r==='R')?'#8884':'#fff');
+    res.innerHTML=r==='R'?'色が変わった…😅':'色が変わった！！🔥';
+    tone(r==='R'?200:900,0,.3,'triangle',.12);
+    await wait(700);
+  }
+  cap.style.top='208px';cap.style.opacity='1';cap.className='cap open';
+  const stars=r==='SSR'?'★★★★★ SSR':(r==='SR'?'★★★ SR':'★ R');
+  if(r==='SSR'){flash(RB);quake();stamp('SSR確定！！','#ffd93b');confetti(140);jingle([523,659,784,1047,1319,1568]);vib([100,50,100,50,300])}
+  else if(r==='SR'){flash('#ffe27a');stamp('SR！','#f5c518');confetti(45);jingle([523,659,784,1047]);vib(120)}
+  else{flash('#fff');jingle([523,659]);}
+  res.className='res pop';
+  res.innerHTML=`<span style="color:${r==='R'?'#3b82f6':'#e8a800'}">${stars}</span><br><b>${pick.n}</b> を引いた！`;
+  await wait(1800);
+  res.className='res';
+  res.innerHTML=`試験当日…📄<br>${pick.n}の問題が配られた`;
+  await wait(1300);
+  res.innerHTML=final?'これに受かれば官報合格…！！ 🙏<br>問題を開く……':'問題を開く…… 👀';
+  for(let i=0;i<3;i++){tone(80,i*.5,.14,'sine',.25);tone(80,i*.5+.22,.14,'sine',.25)}
+  vib([80,100,80,400,80,100,80]);
+  await wait(final?2600:1700);
+  if(typo){
+    flash('#d63031');quake();stamp('誤植…💀','#ff4d4d');
+    tone(180,0,.5,'sawtooth',.1);tone(120,.3,.7,'sawtooth',.1);vib([300,80,300]);
+    res.className='res ng pop';
+    res.innerHTML=`${pick.n}を受けた…<br><b>しかし問題の誤植により不合格だった😇</b>`;
+    logAdd(`<span class="n">${year}年目：${pick.n} ✕ 誤植で不合格</span>`);
+  }else{
+    got.push(pick.n);
+    flash('#1f9d55');stamp('合格！','#3bff7a');confetti(70);jingle([523,659,784,1047]);vib(150);
+    res.className='res ok pop';
+    res.innerHTML=`<b>${pick.n}を取得した！🎊</b>`;
+    logAdd(`<span class="y">${year}年目：${pick.n} ○ 合格</span>`);
+  }
+  await wait(400);
+  busy=false;render();
+  if(final){
+    await wait(1500);
+    flash('#000');quake();stamp('撤退…','#aaa');
+    tone(100,0,1,'sawtooth',.12);tone(70,.5,1.2,'sawtooth',.12);vib([500,100,500]);
+    res.className='res ng pop';
+    res.innerHTML=`<b>4科目まで来たのに…</b><br>5科目目で誤植が出て撤退を余儀なくされた😭<br>（${got.join('・')}）`;
+    logAdd(`<span class="n">${year}年目：撤退 💀</span>`);
+    $('go').disabled=false;$('go').textContent='もう一度挑戦する';$('go').onclick=reset;
+    return;
+  }
+  if(done()){
+    await wait(900);
+    flash(RB);quake();stamp('官報合格！！','#ffd93b');
+    confetti(220);setTimeout(()=>confetti(160),900);setTimeout(()=>confetti(160),1800);
+    jingle([523,659,784,1047,784,1047,1319,1568,2093]);vib([200,100,200,100,500]);
+    res.className='res ok pop';
+    res.innerHTML=`<b>🎉 5科目そろった！官報合格！</b><br>${year}年かかりました（${got.join('・')}）`;
+  }
+}
+let lastNew='';
+function fl(t){const d=document.createElement('div');d.className='fl';d.textContent=t;$('fx').appendChild(d);setTimeout(()=>d.remove(),1500)}
+async function play(){
+  if(busy||done())return;
+  busy=true;render();year++;
+  const p=pool(),pick=got.includes('簿記論')?p[Math.floor(Math.random()*p.length)]:S[0];
+  const final=got.length===4,typo=final;
+  const res=$('res'),cap=$('cap');
+  res.className='res';res.innerHTML=`${year}年目 ガチャを回している…`;
+  cap.className='cap';cap.style.cssText='';
+  cap.style.background=`linear-gradient(180deg,${COL[pick.g]} 50%,#fff 50%)`;
+  $('handle').classList.add('spin');$('globe').classList.add('shake');
+  const tk=setInterval(()=>tone(450+Math.random()*350,0,.05,'square',.04),110);
+  vib(60);
+  await wait(1200);
+  clearInterval(tk);
+  $('handle').classList.remove('spin');$('globe').classList.remove('shake');
+  cap.className='cap drop';tone(220,0,.15,'sine',.12);
+  await wait(1100);
+  tone(120,0,.2,'sine',.15);
+  res.innerHTML='カプセルが……？ 🫣';
+  const jt=setInterval(()=>{cap.style.marginLeft=(Math.random()*8-4)+'px'},50);
+  for(let i=0;i<5;i++)tone(300+i*90,i*.18,.1,'square',.05);
+  vib([40,40,40,40,80]);
+  if(Math.random()<.35){await wait(400);flash('#ffd93b');stamp('チャンス！？','#ffd93b');tone(880,0,.15,'triangle',.1);tone(1175,.12,.25,'triangle',.1);await wait(600)}
+  else await wait(1000);
+  clearInterval(jt);cap.style.marginLeft='0';
+  cap.style.top='208px';cap.style.opacity='1';cap.className='cap open';
+  flash('#fff');quake();jingle([523,659,784]);vib(100);confetti(30);
+  res.className='res pop';
+  res.innerHTML=`<b>${pick.n}</b> を引いた！`;
+  await wait(1800);
+  res.className='res';
+  res.innerHTML=`試験当日…📄<br>${pick.n}の問題が配られた`;
+  await wait(1300);
+  res.innerHTML=final?'これに受かれば官報合格…！！ 🙏<br>問題を開く……':'問題を開く…… 👀';
+  for(let i=0;i<3;i++){tone(80,i*.5,.14,'sine',.25);tone(80,i*.5+.22,.14,'sine',.25)}
+  vib([80,100,80,400,80,100,80]);
+  await wait(final?2600:1700);
+  if(typo){
+    flash('#d63031');quake();stamp('誤植…💀','#ff4d4d');
+    tone(180,0,.5,'sawtooth',.1);tone(120,.3,.7,'sawtooth',.1);vib([300,80,300]);
+    res.className='res ng pop';
+    res.innerHTML=`${pick.n}を受けた…<br><b>しかし問題の誤植により不合格だった😇</b>`;
+    logAdd(`<span class="n">${year}年目：${pick.n} ✕ 誤植で不合格</span>`);
+  }else{
+    got.push(pick.n);lastNew=pick.n;
+    flash('#1f9d55');stamp('合格！','#3bff7a');confetti(80);jingle([523,659,784,1047]);vib(150);
+    fl('+1科目 '+got.length+'/5');
+    if(got.length>=2)setTimeout(()=>fl('🔥 '+got.length+'連勝！'),500);
+    res.className='res ok pop';
+    res.innerHTML=`<b>${pick.n}を取得した！🎊</b>`;
+    logAdd(`<span class="y">${year}年目：${pick.n} ○ 合格</span>`);
+  }
+  await wait(400);
+  busy=false;render();lastNew='';
+  if(got.length===4&&!typo){
+    await wait(1200);
+    flash('#d63031');quake();stamp('リーチ！！','#ff4d4d');
+    for(let i=0;i<6;i++)tone(i%2?700:950,i*.15,.14,'square',.08);
+    vib([200,100,200,100,200]);
+    res.innerHTML='<b>🔥 あと1科目で官報合格！！</b>';
+  }
+  if(final){
+    await wait(1500);
+    flash('#000');quake();stamp('撤退…','#aaa');
+    tone(100,0,1,'sawtooth',.12);tone(70,.5,1.2,'sawtooth',.12);vib([500,100,500]);
+    res.className='res ng pop';
+    res.innerHTML=`<b>4科目まで来たのに…</b><br>5科目目で誤植が出て撤退を余儀なくされた😭<br>（${got.join('・')}）`;
+    logAdd(`<span class="n">${year}年目：撤退 💀</span>`);
+    $('go').disabled=false;$('go').textContent='もう一度挑戦する';$('go').onclick=reset;
+  }
+}
+function reset(){$('go').onclick=play;got=[];year=0;busy=false;$('log').innerHTML='';$('res').className='res';
+  $('res').textContent='ボタンを押してガチャを回そう！';$('cap').className='cap';globeInit();render()}
+$('go').onclick=play;$('rs').onclick=reset;
+globeInit();render();
+</script>
+</body>
+</html>
